@@ -1,0 +1,31 @@
+name: Validate Configs, JSON & PowerShell
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON files
+        run: |
+          python3 -c "
+          import glob, json
+          for p in glob.glob('**/*.json', recursive=True):
+              with open(p) as f:
+                  json.load(f)
+              print('Valid JSON:', p)
+          "
+      - name: Validate PowerShell syntax
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+              $tokens = $null; $errors = $null
+              [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+              if ($errors.Count -gt 0) { throw "Syntax error in $($_.FullName)" }
+              Write-Output "Valid PS1: $($_.FullName)"
+          }

@@ -1,0 +1,21 @@
+# Secrets & Certificates
+*.pfx
+*.cer
+*.key
+*.pem
+*.env
+.env.*
+*secret*
+*credentials*
+
+# Generated Reports & Logs
+reports/
+logs/
+*.csv
+*.log
+*.tmp
+.azure/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
